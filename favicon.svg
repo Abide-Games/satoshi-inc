@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SATOSHI INC. favicon: an original, hand-drawn orange "B" with two strokes through it. -->
+  <g fill="none" stroke="#F7931A" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M18 12 V52 M18 12 H36 Q46 12 46 21.5 Q46 31 36 31 H18 M18 31 H38 Q49 31 49 41.5 Q49 52 38 52 H18"/>
+    <path d="M26 5 V12 M34 5 V12 M26 52 V59 M34 52 V59"/>
+  </g>
+</svg>

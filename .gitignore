@@ -1,0 +1,6 @@
+# OS clutter only; nothing from the game is ignored
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+*~
