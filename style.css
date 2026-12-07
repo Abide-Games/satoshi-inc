@@ -1498,3 +1498,26 @@ body.ngu-static .wire-track { animation: none; }
   #modalOverlay .modal-actions { position: static; box-shadow: none; }   /* B44: pinned choices covered the title on a 430 px screen; the story scrolls into them */
   .brand, .h-stat-label { display: none; }   /* B44: the header fits one row of stats above the controls */
 }   /* B44 */
+/* ============================================================ B49: v1.0.2 PHONE HOTFIX */
+/* B49: itch.io runs the game in an iframe with scrolling="no", which stops the page itself from scrolling on phones, so */
+/* B49: anything below the fold (the Satoshi actions in landscape) could not be reached. On narrow and touch layouts the */
+/* B49: frame now scrolls inside .layout instead of the document, which works in any iframe. Desktop with a mouse is untouched. */
+@media (max-width: 899px) {   /* B49 */
+  html, body { height: 100%; overflow: hidden; }   /* B49 */
+  .layout { height: 100vh; height: 100dvh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }   /* B49 */
+  .satoshi-panel { order: 2; display: flex; flex-direction: column; }   /* B49: Satoshi's panel before the vitals, so his actions come first */
+  .vitals { order: 3; }   /* B49 */
+  .satoshi-panel .satoshi-title { order: 0; }   /* B49 */
+  .satoshi-panel .satoshi-actions { order: 1; margin-top: 0; margin-bottom: 10px; }   /* B49: the actions straight under the title */
+  .satoshi-panel .satoshi-risks { order: 2; }   /* B49 */
+  .satoshi-panel .satoshi-msg { order: 3; }   /* B49 */
+  .satoshi-panel .satoshi-eta { order: 4; }   /* B49 */
+}   /* B49 */
+@media (max-width: 899px) and (max-height: 500px) {   /* B49: phones in landscape: the three actions side by side */
+  .satoshi-panel .satoshi-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }   /* B49 */
+  .satoshi-panel .satoshi-actions:empty { display: none; }   /* B49 */
+  .satoshi-panel .satoshi-actions .action { margin: 0; }   /* B49 */
+}   /* B49 */
+@media (min-width: 900px) and (max-height: 500px) and (pointer: coarse) {   /* B49: large phones in landscape, same reason */
+  html, body { height: 100%; overflow: hidden; }   /* B49 */
+}   /* B49 */
