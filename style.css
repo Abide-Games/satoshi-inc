@@ -1521,3 +1521,229 @@ body.ngu-static .wire-track { animation: none; }
 @media (min-width: 900px) and (max-height: 500px) and (pointer: coarse) {   /* B49: large phones in landscape, same reason */
   html, body { height: 100%; overflow: hidden; }   /* B49 */
 }   /* B49 */
+/* ============================================================ B50: PHONES IN LANDSCAPE */
+/* B50: every rule below needs html.phone-l, which game.js (and the first script in index.html) sets only for a touch screen */
+/* B50: 500 px tall or less, so it can never match with a mouse or on a tablet. The few rules outside it change nothing on */
+/* B50: desktop: hidden rotate card, invisible map zones and pin tap areas, and the pointer cursor over pins and zones. */
+.rotate-card { display: none; }   /* B50 */
+.zone { fill: transparent; stroke: none; }   /* B50 (B48): a region's zone takes clicks and taps but draws nothing */
+.pin, .zone { cursor: pointer; }   /* B50 (B48) */
+.pin-hit { display: none; fill: transparent; }   /* B50 */
+.b50-col, .b50-bottom, .b50-sheet, .b50-region, .b50-more-pop { display: none; }   /* B50: only the phone-landscape layout shows these */
+/* B50: phones held upright: one card instead of the game */
+@media (pointer: coarse) and (max-width: 599px) and (orientation: portrait) {   /* B50 */
+  .rotate-card { display: flex; position: fixed; inset: 0; z-index: 5000; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; background: var(--graphite); color: var(--paper); text-align: center; }   /* B50 */
+  .rotate-icon { width: 80px; height: 80px; color: var(--teal); margin-bottom: 8px; }   /* B50 */
+  .rotate-title { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-xl); letter-spacing: 0.02em; }   /* B50 */
+  .rotate-text { font-size: var(--fs-m); color: var(--dim); }   /* B50 */
+  html, body { overflow: hidden; }   /* B50 */
+}   /* B50 */
+/* B50: the frame: nothing scrolls but a panel's or a card's own content */
+html.phone-l { --b50-top: calc(40px + env(safe-area-inset-top, 0px)); --b50-bot: calc(40px + env(safe-area-inset-bottom, 0px)); --b50-left: clamp(150px, 24vw, 230px); --b50-right: clamp(150px, 23vw, 220px); --b50-glass: color-mix(in srgb, var(--graphite) 80%, transparent); }   /* B50 */
+html.phone-l, html.phone-l body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none; }   /* B50 */
+.phone-l .layout { display: block; position: fixed; inset: 0; height: auto; min-height: 0; max-width: none; margin: 0; padding: 0; overflow: hidden; border: none; }   /* B50 */
+.phone-l .rail { display: none; }   /* B50: everything the rails held has moved into the columns and the panel */
+/* B50: the map fills the screen behind everything, between the two bars */
+.phone-l .map-wall { display: block; position: fixed; inset: 0; z-index: 0; padding: 0; overflow: hidden; background: var(--graphite); container-type: normal; touch-action: none; }   /* B50 */
+.phone-l .map-head { display: none; }   /* B50 */
+.phone-l .map-wall .map-frame { position: absolute; top: var(--b50-top); bottom: var(--b50-bot); left: 0; right: 0; width: auto; height: auto; margin: 0; aspect-ratio: auto; border: none; background: transparent; }   /* B50 */
+.phone-l .map-image { object-fit: contain; }   /* B50: as the SVG's meet, so the pins sit on the art */
+.phone-l .pin-full { display: none; }   /* B50 */
+.phone-l .pin-compact { display: inline; }   /* B50 */
+.phone-l .pin-compact .pin-pct { font-size: 30px; }   /* B50 */
+.phone-l .pin-hit { display: inline; }   /* B50 */
+/* B50: the top bar: date, price, Conviction and income, then pause, 1x, 3x, 5x and More. Buttons are 44 px tall boxes whose */
+/* B50: visible face is 32 px, so the bar stays 40 px and the last 4 px of each tap area hang over the map. */
+.phone-l .top-stack { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: var(--b50-top); padding-top: env(safe-area-inset-top, 0px); background: color-mix(in srgb, var(--panel) 92%, transparent); border-bottom: 1px solid var(--line); }   /* B50 */
+.phone-l .topbar { height: 40px; flex-wrap: nowrap; align-items: flex-start; gap: 10px; padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); background: transparent; border: none; }   /* B50 */
+.phone-l .brand, .phone-l .h-stat-label, .phone-l .h-block { display: none; }   /* B50 */
+.phone-l .header-stats { flex: 1 1 auto; flex-basis: auto; min-width: 0; height: 40px; align-items: center; gap: 14px; overflow: hidden; }   /* B50 */
+.phone-l .h-stat { align-items: center; }   /* B50 */
+.phone-l .h-stat-value, .phone-l .h-stat-date { font-size: 15px; }   /* B50 */
+.phone-l .h-stat-date { min-width: 4.3em; }   /* B50 */
+.phone-l .w-price { min-width: 4.6em; }   /* B50 */
+.phone-l .h-conv-rate { min-width: 0; }   /* B50 */
+.phone-l .h-conv-rate .rate-long { display: none; }   /* B50 */
+.phone-l .h-conv-rate .rate-short { display: inline; }   /* B50 */
+.phone-l .header-controls, .phone-l .header-controls.more-open { flex: 0 0 auto; flex-basis: auto; flex-wrap: nowrap; gap: 2px; height: 44px; align-items: flex-start; }   /* B50 */
+.phone-l .header-controls .ctrl-btn, .phone-l .header-controls .ctrl-btn[data-speed], .phone-l .header-controls.more-open .ctrl-btn, .phone-l .header-controls.more-open .ctrl-btn[data-speed] { position: relative; z-index: 0; flex: 0 0 auto; width: 44px; min-width: 44px; height: 44px; padding: 0 0 4px; font-size: 15px; background: transparent; border-color: transparent; }   /* B50 */
+.phone-l .header-controls .ctrl-btn::before { content: ""; position: absolute; z-index: -1; left: 2px; right: 2px; top: 4px; height: 32px; border: 1px solid var(--line); border-radius: 2px; background: var(--graphite); }   /* B50: the visible face */
+.phone-l .header-controls .ctrl-btn.active { background: transparent; border-color: transparent; }   /* B50 */
+.phone-l .header-controls .ctrl-btn.active::before, .phone-l .ctrl-more[aria-expanded="true"]::before { border-color: var(--teal); background: var(--raised); }   /* B50 */
+.phone-l .header-controls .ctrl-more, .phone-l .header-controls .ctrl-more[hidden], .phone-l .header-controls.more-open .ctrl-more { display: inline-flex; width: 58px; min-width: 58px; }   /* B50 */
+.phone-l .ctrl-more[aria-expanded="true"] { background: transparent; border-color: transparent; }   /* B50 */
+/* B50: More's popover: How to win, Records, Sound, Music and Restart */
+.phone-l .b50-more-pop { display: flex; position: fixed; z-index: 45; top: calc(var(--b50-top) + 6px); right: max(8px, env(safe-area-inset-right, 0px)); flex-direction: column; gap: 4px; min-width: 180px; padding: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); }   /* B50 */
+.phone-l .b50-more-pop[hidden] { display: none; }   /* B50 */
+.phone-l .b50-more-pop .ctrl-btn { display: flex; width: 100%; height: 44px; min-height: 44px; justify-content: flex-start; padding: 0 14px; font-size: 15px; background: var(--panel); }   /* B50 */
+/* B50: the left column: Adoption, Focus with its Test markers, Capture, and Exposure while Satoshi is active */
+.phone-l .b50-left { display: flex; position: fixed; z-index: 20; left: 0; top: var(--b50-top); bottom: var(--b50-bot); width: var(--b50-left); flex-direction: column; gap: 8px; padding: 8px 10px 8px max(10px, env(safe-area-inset-left, 0px)); overflow: hidden; pointer-events: none; background: var(--b50-glass); border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }   /* B50: taps fall through to the map */
+.phone-l .b50-left .gauge { margin: 0; }   /* B50 */
+.phone-l .b50-left .gauge-head { margin-bottom: 3px; }   /* B50 */
+.phone-l .b50-left .gauge-name, .phone-l .b50-left .capture-label, .phone-l .b50-left .satoshi-risk-lbl { font-family: var(--font-ui); font-size: 13px; font-weight: 500; color: var(--paper); }   /* B50 */
+.phone-l .b50-left .gauge-val, .phone-l .b50-left .satoshi-risk-val { font-size: 17px; min-width: 0; line-height: 1.1; }   /* B50 */
+.phone-l .b50-left .gauge-track { height: 8px; }   /* B50 */
+.phone-l .b50-left .gauge-note, .phone-l .b50-left .gauge-next { display: none; }   /* B50: the Threats panel carries the long readout */
+.phone-l .b50-left .gauge-markers.has-markers { height: 22px; }   /* B50 */
+.phone-l .b50-left .gauge-markers.has-markers.stacked { height: 36px; }   /* B50 */
+.phone-l .b50-left .gauge-markers.stacked .gauge-marker.repel .gauge-marker-stem { height: 17px; }   /* B50 */
+.phone-l .b50-left .gauge-marker-label { font-size: 11px; line-height: 1.35; }   /* B50 */
+.phone-l .b50-left .capture-bar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "lbl val" "trk trk"; align-items: baseline; gap: 3px 6px; height: auto; padding: 0; background: transparent; border: none; }   /* B50 */
+.phone-l .b50-left .capture-label { grid-area: lbl; color: var(--warn); }   /* B50 */
+.phone-l .b50-left .capture-val { grid-area: val; min-width: 0; font-size: 17px; line-height: 1.1; }   /* B50 */
+.phone-l .b50-left .capture-track { grid-area: trk; height: 8px; }   /* B50 */
+.phone-l .b50-left .capture-bar.off .capture-pre { grid-column: 1 / -1; white-space: normal; font-size: 12px; line-height: 1.3; }   /* B50 */
+.phone-l .b50-left .satoshi-risks { margin: 0; }   /* B50 */
+.phone-l .b50-left .exposure-risk { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 6px; }   /* B50 */
+.phone-l .b50-left .exposure-track { grid-column: 1 / -1; height: 8px; margin-top: 3px; }   /* B50 */
+.phone-l .b50-left .satoshi-msg, .phone-l .b50-left .satoshi-eta { font-size: 12px; line-height: 1.3; color: var(--dim); }   /* B50 */
+.phone-l .b50-left:not(.sat-on) .satoshi-risks, .phone-l .b50-left:not(.sat-on) .satoshi-msg, .phone-l .b50-left:not(.sat-on) .satoshi-eta { display: none !important; }   /* B50: render() keeps the risks' own display, this wins after step-away */
+.phone-l .b50-left .satoshi-eta:empty { display: none; }   /* B50 */
+.phone-l .b50-left .vital-row { gap: 12px; margin-top: auto; font-size: 12px; }   /* B50 */
+.phone-l .b50-left .vital-row dd { font-size: 14px; }   /* B50 */
+/* B50: the right column: Satoshi's three actions, after step-away Defend the protocol and Counter FUD */
+.phone-l .b50-right { display: flex; position: fixed; z-index: 20; right: 0; top: var(--b50-top); bottom: var(--b50-bot); width: var(--b50-right); flex-direction: column; gap: 6px; padding: 8px max(8px, env(safe-area-inset-right, 0px)) 8px 8px; overflow: hidden; pointer-events: none; }   /* B50: only the buttons take taps */
+.phone-l .b50-right .satoshi-actions, .phone-l .b50-right .b50-acts { display: flex; flex-direction: column; gap: 6px; margin: 0; }   /* B50 */
+.phone-l .b50-right .satoshi-actions:empty, .phone-l .b50-right .b50-acts:empty { display: none; }   /* B50 */
+.phone-l .b50-right .action { pointer-events: auto; flex-direction: column; align-items: stretch; gap: 3px; min-height: 44px; margin: 0; padding: 6px 9px 7px; background: color-mix(in srgb, var(--panel) 94%, transparent); border-color: var(--line); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }   /* B50 */
+.phone-l .b50-right .action:not([aria-disabled="true"]) { border-color: var(--teal); }   /* B50: ready to tap */
+.phone-l .b50-right .action-name { font-size: 14px; line-height: 1.2; }   /* B50 */
+.phone-l .b50-right .action-desc { font-size: 12px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }   /* B50 */
+.phone-l .b50-right .cost-chip { align-self: flex-start; font-size: 13px; padding: 0 7px; }   /* B50 */
+/* B50: the bottom bar: the wire, then Menu (with its badge), Threats (with the count of announced Tests) and Log */
+.phone-l .b50-bottom { display: flex; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: var(--b50-bot); align-items: flex-start; gap: 8px; padding: 0 max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--panel) 92%, transparent); border-top: 1px solid var(--line); }   /* B50 */
+.phone-l .b50-bottom .wire { flex: 1 1 auto; min-width: 0; height: 40px; background: transparent; border: none; }   /* B50 */
+.phone-l .b50-bottom .wire-label { display: none; }   /* B50 */
+.phone-l .b50-bottom .wire-item { font-size: 14px; padding: 0 16px; }   /* B50 */
+.phone-l .b50-bottom .wire.static .wire-track { line-height: 40px; padding: 0; }   /* B50 */
+.phone-l .mobile-switch { display: flex; position: static; order: 0; flex: 0 0 auto; gap: 4px; margin-top: -5px; padding: 0; background: transparent; border: none; }   /* B50: 44 px tap areas, 5 px of each above the bar (its top border is 1 px) */
+.phone-l .mobile-switch .switch-btn.switch-map { display: none; }   /* B50: a tap on the map, the open panel's button or the close button closes the panel */
+.phone-l .switch-btn { position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; height: 44px; min-width: 64px; padding: 4px 12px 0; font-size: 15px; background: transparent; border-color: transparent; }   /* B50 */
+.phone-l .switch-btn::before { content: ""; position: absolute; z-index: -1; left: 2px; right: 2px; top: 8px; bottom: 4px; border: 1px solid var(--line); border-radius: 2px; background: var(--graphite); }   /* B50 */
+.phone-l .switch-btn.active { background: transparent; border-color: transparent; }   /* B50 */
+.phone-l body[data-pane="map"] .switch-btn.active { color: var(--dim); }   /* B50: no panel open */
+.phone-l body:not([data-pane="map"]) .switch-btn.active::before { border-color: var(--teal); background: var(--raised); }   /* B50 */
+.phone-l .switch-btn .tab-badge { margin-left: 6px; }   /* B50 */
+.phone-l .switch-btn .b50-count { background: var(--bad); color: var(--graphite); }   /* B50 */
+.phone-l .switch-btn .b50-count[hidden] { display: none; }   /* B50 */
+/* B50: Menu, Threats and Log slide in over the right half; the map stays in view on the left. Only the panel's content scrolls. */
+.phone-l .b50-sheet { display: flex; position: fixed; z-index: 35; top: var(--b50-top); bottom: var(--b50-bot); right: 0; width: max(50vw, 360px); flex-direction: column; padding-right: env(safe-area-inset-right, 0px); background: var(--panel); border-left: 1px solid var(--line); box-shadow: -10px 0 24px rgba(0, 0, 0, 0.45); transform: translateX(0); transition: transform 180ms ease-out, visibility 0s linear 0s; }   /* B50 */
+.phone-l body[data-pane="map"] .b50-sheet { transform: translateX(105%); visibility: hidden; transition: transform 180ms ease-in, visibility 0s linear 180ms; }   /* B50 */
+.phone-l .b50-close { position: absolute; z-index: 2; top: 0; right: env(safe-area-inset-right, 0px); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; color: var(--paper); cursor: pointer; }   /* B50 */
+.phone-l .b50-close svg { width: 16px; height: 16px; }   /* B50 */
+.phone-l .b50-sheet .pane { display: none; position: static; z-index: auto; flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; border: none; background: transparent; max-height: none; }   /* B50 */
+.phone-l body[data-pane="menu"] .b50-sheet .pane-menu, .phone-l body[data-pane="threats"] .b50-sheet .pane-threats, .phone-l body[data-pane="timeline"] .b50-sheet .pane-timeline { display: flex; flex-direction: column; }   /* B50 */
+.phone-l .b50-sheet .panel-title { margin: 0; padding: 9px 52px 5px 14px; font-size: 17px; line-height: 1.3; }   /* B50: clear of the close button */
+.phone-l .b50-sheet .menu-head { flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 0 48px 0 0; }   /* B50 */
+.phone-l .b50-sheet .menu-head .panel-title { padding-right: 0; }   /* B50 */
+.phone-l .b50-sheet .menu-status { text-align: left; font-size: 12px; }   /* B50 */
+.phone-l .b50-sheet .menu-step { display: none; }   /* B50: the price step shows in each level's detail */
+.phone-l .b50-sheet .menu-back { margin: 0 0 4px 14px; }   /* B50 */
+.phone-l .b50-sheet .menu-tabs { flex: 0 0 auto; padding: 0 14px; gap: 14px; }   /* B50 */
+.phone-l .b50-sheet .menu-tabs .tab-btn { font-size: 15px; padding: 4px 0; }   /* B50 */
+.phone-l .b50-sheet .menu-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 0; }   /* B50 */
+.phone-l .b50-sheet .menu-detail { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; max-height: calc((100dvh - 80px) * 0.4); overflow-y: auto; overscroll-behavior: contain; margin: 8px -4px 0; padding: 6px 8px; box-shadow: 0 -8px 14px 2px var(--panel); }   /* B50: the chosen level and its Buy button stay in view under the tiles */
+.phone-l .b50-sheet .menu-detail > * { grid-column: 1 / -1; }   /* B50 */
+.phone-l .b50-sheet .menu-detail > .md-head { grid-column: 1; grid-row: 1; flex-direction: column; gap: 0; }   /* B50 */
+.phone-l .b50-sheet .menu-detail > .md-actions { grid-column: 2; grid-row: 1; align-self: start; margin: 0; }   /* B50: Buy beside the level's name */
+.phone-l .b50-sheet .md-desc { display: block; -webkit-line-clamp: unset; }   /* B50: the panel scrolls on its own if the text is long */
+.phone-l .b50-sheet .menu-body > :last-child { margin-bottom: 8px; }   /* B50 */
+.phone-l .b50-sheet .menu-body > .menu-detail:last-child { margin-bottom: 0; }   /* B50 */
+.phone-l .b50-sheet .trk { grid-template-columns: 70px minmax(0, 1fr); }   /* B50 */
+.phone-l .b50-sheet #threatBoard { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 12px; }   /* B50 */
+.phone-l .b50-sheet .pane-timeline { overflow-y: auto; overscroll-behavior: contain; }   /* B50 */
+.phone-l .b50-sheet .pane-timeline .region-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: auto; margin: 2px 14px 12px; }   /* B50: the compact region list */
+.phone-l .b50-sheet .region-card { flex-direction: row; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; }   /* B50: one line each: name, a sign if held back, adoption */
+.phone-l .b50-sheet .rc-name { flex: 1 1 auto; font-size: 14px; }   /* B50 */
+.phone-l .b50-sheet .rc-row > span:first-child, .phone-l .b50-sheet .rc-crackdown > span { display: none; }   /* B50: the region card over the map has the type and the full crackdown line */
+.phone-l .b50-sheet .rc-crackdown { order: 1; margin: 0; }   /* B50 */
+.phone-l .b50-sheet .rc-row { order: 2; font-size: 14px; }   /* B50 */
+.phone-l .b50-sheet .event-log { padding: 0 14px 14px; }   /* B50 */
+/* B50: the region card over the map */
+.phone-l .b50-region { display: block; position: fixed; z-index: 30; left: calc(var(--b50-left) + 10px); right: calc(var(--b50-right) + 10px); bottom: calc(var(--b50-bot) + 10px); max-width: 440px; max-height: calc(100dvh - var(--b50-top) - var(--b50-bot) - 20px); overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }   /* B50 */
+.phone-l .b50-region[hidden] { display: none; }   /* B50 */
+.phone-l .b50-region .region-info { margin: 0; padding: 10px 14px 12px; border: none; border-left: 3px solid var(--teal); max-width: none; }   /* B50 */
+.phone-l .b50-region .region-info-title { padding-right: 36px; }   /* B50 */
+.phone-l .b50-region .region-info-stats { gap: 4px 14px; }   /* B50 */
+.phone-l .b50-region .region-info-desc, .phone-l .b50-region .region-info-fit, .phone-l .b50-region .region-info-crackdown { font-size: 14px; margin-bottom: 6px; }   /* B50 */
+/* B50: the floating "Back to the story" sits on the map side, clear of the open menu panel */
+.phone-l .dispatch-return { left: calc(var(--b50-left) + 12px); right: auto; transform: none; bottom: calc(var(--b50-bot) + 12px); min-height: 44px; }   /* B50 */
+.phone-l .toast-region { top: calc(var(--b50-top) + 8px); right: auto; left: 50%; transform: translateX(-50%); max-width: min(340px, calc(100vw - 2 * var(--b50-left))); }   /* B50 */
+/* B50: cards over the map (dispatches, intro, end, Records, Share, How to win): centred, at most 92% of the height, */
+/* B50: and only their own content scrolls */
+.phone-l .modal-overlay { align-items: center; justify-content: center; padding: 4dvh max(12px, env(safe-area-inset-right, 0px)) 4dvh max(12px, env(safe-area-inset-left, 0px)); }   /* B50 */
+.phone-l .modal, .phone-l #modalOverlay .modal { height: auto; max-height: 92vh; max-height: 92dvh; border: 1px solid var(--line); border-radius: 6px; }   /* B50 */
+/* B50: the dispatch: category, date and title at the top, the story scrolls, the choices always show at the foot */
+.phone-l .modal.dispatch { display: grid; width: min(780px, 100%); max-width: none; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(40px, 1fr) auto; grid-template-areas: "art head" "body body" "actions actions"; overflow: hidden; animation-name: dispatch-fade; }   /* B50 */
+.phone-l .modal.dispatch:has(.dispatch-art.has-art) { grid-template-columns: minmax(0, 32%) minmax(0, 1fr); grid-template-areas: "art head" "art body" "art actions"; }   /* B50: the illustration takes the left of the card */
+.phone-l .dispatch-art { grid-area: art; align-self: start; padding: 12px 0 0 16px; background: transparent; border: none; min-height: 0; }   /* B50 */
+.phone-l .dispatch-art .modal-icon-slot { width: 40px; height: 40px; }   /* B50 */
+.phone-l .dispatch-art .pixel-icon, .phone-l .dispatch-art .modal-char-thumb { width: 40px; height: 40px; }   /* B50 */
+.phone-l .dispatch-art.has-art { align-self: stretch; height: auto; aspect-ratio: auto; padding: 0; border-right: 1px solid var(--line); background: var(--panel); }   /* B50 */
+.phone-l .dispatch-art.has-art .dispatch-illustration { height: 100%; }   /* B50 */
+.phone-l .dispatch-head { grid-area: head; padding: 10px 16px 0; }   /* B50 */
+.phone-l .dispatch-meta { margin-bottom: 2px; }   /* B50 */
+.phone-l .dispatch-menu-btn { position: relative; z-index: 0; min-height: 44px; min-width: 64px; margin: -8px -6px -8px 8px; background: transparent; border-color: transparent; }   /* B50: a 44 px tap area around a 28 px face */
+.phone-l .dispatch-menu-btn::before { content: ""; position: absolute; z-index: -1; left: 6px; right: 6px; top: 8px; bottom: 8px; border: 1px solid var(--teal); border-radius: 3px; }   /* B50 */
+.phone-l .modal-title { font-size: 20px; line-height: 1.2; margin-bottom: 6px; }   /* B50 */
+.phone-l .dispatch .modal-body { grid-area: body; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 8px; font-size: 15px; line-height: 1.45; }   /* B50 */
+.phone-l .dispatch .modal-body p { margin-bottom: 8px; }   /* B50 */
+.phone-l .dispatch .modal-actions { grid-area: actions; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--raised); position: static; box-shadow: none; }   /* B50 */
+.phone-l .modal.dispatch:has(.dispatch-art.has-art):has(#modalActions .modal-btn:nth-child(3)) { grid-template-columns: minmax(0, 24%) minmax(0, 1fr); grid-template-areas: "art head" "art body" "actions actions"; }   /* B50: three or more choices take the full width, in one row */
+.phone-l .dispatch .modal-actions:has(.modal-btn:nth-child(3)) { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }   /* B50 */
+.phone-l .dispatch .modal-btn { height: 100%; min-height: 44px; padding: 7px 10px; font-size: 15px; line-height: 1.3; }   /* B50 */
+.phone-l .dispatch .choice-means, .phone-l .dispatch .choice-costline, .phone-l .dispatch .choice-reason { font-size: 12px; }   /* B50 */
+/* B50: a dossier sits beside its portrait */
+.phone-l .char-intro-card.char-dossier { grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic body"; column-gap: 12px; margin-bottom: 10px; padding-bottom: 10px; }   /* B50 */
+.phone-l .char-intro-portrait { width: 104px; height: 104px; margin: 0; }   /* B50 */
+.phone-l .dossier-name { font-size: 19px; }   /* B50 */
+.phone-l .modal-body .char-dossier .dossier-intro, .phone-l .dossier-facts { font-size: 14px; }   /* B50 */
+/* B50: the intro: the text scrolls, Begin stays at the foot */
+.phone-l .intro-card { display: flex; flex-direction: column; width: min(680px, 100%); max-width: none; padding: 14px 22px 14px; overflow: hidden; }   /* B50 */
+.phone-l .intro-logo { font-size: 28px; }   /* B50 */
+.phone-l .intro-sub { margin: 0 0 8px; }   /* B50 */
+.phone-l .intro-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 10px; font-size: 15px; }   /* B50 */
+.phone-l .intro-card .start-btn { position: static; flex: 0 0 auto; box-shadow: none; min-height: 44px; }   /* B50 */
+/* B50: How to win */
+.phone-l .how-card { width: min(560px, 100%); max-width: none; padding: 14px 22px 0; overflow-y: auto; overscroll-behavior: contain; }   /* B50 */
+.phone-l .how-title { font-size: 22px; margin-bottom: 8px; }   /* B50 */
+.phone-l .how-list { font-size: 15px; gap: 6px; }   /* B50 */
+.phone-l .how-actions { padding: 12px 0 14px; }   /* B50 */
+/* B50: the end screen: the ending art on the left; the result, the numbers, initials and the buttons on the right, with */
+/* B50: the recap scrolling between them */
+.phone-l .end-card { display: grid; width: min(880px, 100%); max-width: none; height: 92vh; height: 92dvh; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; grid-template-areas: "art head" "art stats" "art ini" "art body" "art actions"; overflow-y: auto; overscroll-behavior: contain; }   /* B50 */
+.phone-l .end-card:has(> .end-art:empty) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stats" "ini" "body" "actions"; }   /* B50 */
+.phone-l .end-art { grid-area: art; align-items: center; border-bottom: none; border-right: 1px solid var(--line); }   /* B50 */
+.phone-l .ending-banner, .phone-l .end-art .ending-banner { width: 100%; max-width: none; }   /* B50 */
+.phone-l .end-head { grid-area: head; padding: 10px 16px 0; }   /* B50 */
+.phone-l .end-headline { font-size: 21px; line-height: 1.2; }   /* B50 */
+.phone-l .end-summary-stats { grid-area: stats; margin: 6px 16px 6px; }   /* B50 */
+.phone-l .end-summary-stat { padding: 4px 0; }   /* B50 */
+.phone-l .end-summary-val { font-size: 20px; }   /* B50 */
+.phone-l .end-initials { grid-area: ini; margin: 0 16px 6px; padding: 8px 12px; }   /* B50 */
+.phone-l .initials-label { font-size: 15px; margin-bottom: 4px; }   /* B50 */
+.phone-l .initials-hint { margin-top: 2px; }   /* B50 */
+.phone-l .end-body { grid-area: body; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px; font-size: 15px; }   /* B50 */
+.phone-l .end-actions { grid-area: actions; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }   /* B50 */
+.phone-l .end-actions .start-btn { flex: 1 1 140px; width: auto; min-height: 44px; justify-content: center; }   /* B50 */
+.phone-l .end-links { flex: 1 1 240px; }   /* B50 */
+.phone-l .end-links .modal-btn { flex: 1 1 0; min-height: 44px; }   /* B50 */
+/* B50: Records: only the list scrolls */
+.phone-l .records-card { width: min(820px, 100%); max-width: none; height: 92vh; height: 92dvh; }   /* B50 */
+.phone-l .records-head { padding: 10px 18px 2px; }   /* B50 */
+.phone-l .records-tabs { padding: 0 18px; }   /* B50 */
+.phone-l .records-body { min-height: 0; padding: 10px 18px; }   /* B50 */
+.phone-l .records-foot { padding: 6px 18px calc(8px + env(safe-area-inset-bottom, 0px)); }   /* B50 */
+.phone-l .ending-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* B50 */
+.phone-l .ach-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* B50 */
+/* B50: Share: the card image on the left, the buttons beside it */
+.phone-l .share-card { display: grid; width: min(860px, 100%); max-width: none; grid-template-columns: minmax(0, 1fr) 200px; grid-template-areas: "title title" "canvas actions" "canvas status" "fallback fallback"; column-gap: 14px; padding: 12px 18px; overflow-y: auto; overscroll-behavior: contain; }   /* B50 */
+.phone-l .share-card .how-title { grid-area: title; margin-bottom: 8px; font-size: 20px; }   /* B50 */
+.phone-l .share-canvas { grid-area: canvas; width: min(100%, calc((92dvh - 80px) * 16 / 9)); align-self: start; }   /* B50 */
+.phone-l .share-actions { grid-area: actions; flex-direction: column; margin-top: 0; }   /* B50 */
+.phone-l .share-actions .modal-btn { flex: 0 0 auto; width: 100%; min-height: 44px; }   /* B50 */
+.phone-l .share-status { grid-area: status; }   /* B50 */
+.phone-l .share-fallback { grid-area: fallback; margin-top: 8px; }   /* B50 */
+@media (prefers-reduced-motion: reduce) {   /* B50 */
+  .phone-l .b50-sheet, .phone-l body[data-pane="map"] .b50-sheet { transition: none; }   /* B50 */
+}   /* B50 */

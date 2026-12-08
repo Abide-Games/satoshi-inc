@@ -811,7 +811,7 @@ function fitDispatchArt() {   // B41
   const m = document.getElementById('modal'), art = document.getElementById('modalArt');   // B41
   if (!m || !art) return;   // B41
   art.classList.remove('art-squeezed');   // B41
-  if (window.innerWidth >= 900 && art.classList.contains('has-art') && m.scrollHeight > m.clientHeight + 4) art.classList.add('art-squeezed');   // B41; B42 audit S3: any desktop height (was 820 px or less)
+  if (window.innerWidth >= 900 && !phoneL() && art.classList.contains('has-art') && m.scrollHeight > m.clientHeight + 4) art.classList.add('art-squeezed');   // B41; B42 audit S3: any desktop height (was 820 px or less)   // B50: not on phones in landscape, where the art has its own column
 }   // B41
 // B35: close the open dispatch; open the next queued one, if any, or resume time.
 function closeDispatch() {
@@ -824,7 +824,7 @@ function closeDispatch() {
   syncMenuBack();
   if (_dispatchQueue.length && !state.gameEnded) modal(_dispatchQueue.shift());
   render();
-  if (_openDefencesAfterClose) { _openDefencesAfterClose = false; if (HAS_REAL_DOM && (!modalOpenNow() || window.innerWidth >= 900)) openDefencesTab(); }   // B39: "Prepare" on a Test announcement
+  if (_openDefencesAfterClose) { _openDefencesAfterClose = false; if (HAS_REAL_DOM && (!modalOpenNow() || (window.innerWidth >= 900 && !phoneL()))) openDefencesTab(); }   // B39: "Prepare" on a Test announcement   // B50: phones in landscape wait for the last dispatch, as narrow screens do
 }
 
 // B35: what a costed choice leaves for the menu: lit (affordable now) levels that paying this
@@ -866,6 +866,7 @@ function syncDispatchChoices() {
 function placeDispatchOverlay() {
   if (!HAS_REAL_DOM) return;
   const ov = document.getElementById('modalOverlay');
+  if (phoneL()) { ov.style.top = '0px'; ov.style.bottom = '0px'; ov.style.left = '0px'; ov.style.right = '0px'; return; }   // B50: phones in landscape: a centred card over the whole screen
   // B38: the wire sits at the top now, so the dispatch starts below the whole top stack
   // (header, Capture bar, wire) and runs to the foot of the screen.
   const top = document.getElementById('topStack') || document.querySelector('.topbar');   // B38
@@ -888,8 +889,11 @@ function dispatchOpenNotAway() {
 }
 // B37: the phone layout, where the menu's "Back to the story" button belongs.
 const PHONE_MAX_WIDTH = 599;
-const PHONE_MQ = '(max-width: 599px), (max-width: 899px) and (max-height: 500px)';   // B44: phones in portrait and in landscape (never 900 px wide or more)
+const PHONE_MQ = '(max-width: 599px), (max-width: 899px) and (max-height: 500px), (pointer: coarse) and (max-height: 500px)';   // B44: phones in portrait and in landscape (never 900 px wide or more)   // B50: and every touch phone in landscape (never true with a mouse)
 function phoneLayout() { return HAS_REAL_DOM && window.matchMedia(PHONE_MQ).matches; }   // B44: was window.innerWidth <= PHONE_MAX_WIDTH
+// B50: phones in landscape (a touch screen 500 px tall or less) get the full-screen map layout; see the B50 block at the end
+const PHONE_L_MQ = '(pointer: coarse) and (max-height: 500px)';   // B50: never true with a mouse, and never on a tablet
+function phoneL() { return HAS_REAL_DOM && window.matchMedia(PHONE_L_MQ).matches; }   // B50
 // B37: where Tab goes from the dispatch's last control: "Back to the story" on a phone, else the menu's open tab.
 function menuEntryFromDispatch() {
   const back = document.getElementById('menuBackBtn');
@@ -912,12 +916,13 @@ function syncMenuBack() {
 function dispatchToMenu() {
   const ov = document.getElementById('modalOverlay');
   if (!ov.classList.contains('active')) return;
-  if (HAS_REAL_DOM && window.innerWidth < 900) {
+  if (HAS_REAL_DOM && (window.innerWidth < 900 || phoneL())) {   // B50: or a phone in landscape, at any width
     // Phone: the dispatch steps aside (time stays paused) and the Menu pane comes up.
     ov.classList.add('dispatch-away');
     _paneBeforeAway = phoneLayout() ? document.body.dataset.pane : null;   // B44: the phone sheet closes again on the way back
     const sw = document.querySelector('.switch-btn[data-pane="menu"]');
-    if (sw) sw.click();
+    if (phoneL()) setPane('menu');   // B50: the menu panel opens (a click would close it if it were already open)
+    else if (sw) sw.click();   // B50: was if (sw) sw.click();
     syncMenuBack();
     const mp = document.getElementById('menuPanel');
     if (mp && mp.scrollIntoView && !phoneLayout()) mp.scrollIntoView({ block: 'start' });   // B44: not on phones, where the menu is a fixed sheet
@@ -1006,26 +1011,22 @@ function renderMap() {
   const pins = state.regions.map(r => {
     const pct = regionPctText(r.adoption);   // B41: one decimal below 1% (was toFixed(0), which showed 0% beside 0.5% global)
     const w = Math.max(64, Math.round(r.name.length * 7.4 + 22));
-    const sel = state.selectedRegion === r.id && !state.satoshiActive ? ' selected' : '';
-    return `<g class="pin${sel}">` +
+    const sel = state.selectedRegion === r.id ? ' selected' : '';   // B50 (B48): selectable from the start (was only after step-away)
+    return `<g class="pin${sel}" data-region="${r.id}">` +   // B50 (B48): a pin opens its region
       `<g class="pin-full"><rect class="pin-bg" x="${r.cx - w / 2}" y="${r.cy - 22}" width="${w}" height="38" rx="2"/>` +
       `<text class="pin-name" x="${r.cx}" y="${r.cy - 6}">${escapeHtml(r.name)}</text>` +
       `<text class="pin-pct" x="${r.cx}" y="${r.cy + 10}">${pct}</text></g>` +
       `<g class="pin-compact"><rect class="pin-bg" x="${r.cx - 40}" y="${r.cy - 24}" width="80" height="40" rx="2"/>` +
       `<text class="pin-pct" x="${r.cx}" y="${r.cy + 5}">${pct}</text></g>` +
-      `<circle class="pin-dot" cx="${r.cx}" cy="${r.cy + 24}" r="5"/></g>`;
+      `<circle class="pin-dot" cx="${r.cx}" cy="${r.cy + 24}" r="5"/>` +   // B50: was ...r="5"/></g>`;
+      `<rect class="pin-hit" x="${r.cx - 42}" y="${r.cy - 38}" width="84" height="76"/></g>`;   // B50: an invisible 44 px tap area over the pin on phones in landscape (hidden elsewhere)
   }).join('');
   setHtmlKeepFocus(document.getElementById('labelsLayer'), 'pins', pins);
+  b50MapZones();   // B50 (B48): each region's zone opens it too
 
-  // During Satoshi era: show a single inert notice instead of clickable cards
+  // B50 (B48): the region cards show and select from the start of the run (the Satoshi era's inert notice is gone)
   let cards;
-  if (state.satoshiActive) {
-    cards = `
-      <div class="cards-locked-msg">
-        The pleb network doesn't exist yet. Bitcoin is a handful of cypherpunks on a mailing list.
-        <em>The map plays itself once Satoshi steps away.</em>
-      </div>`;
-  } else {
+  {   // B50: was if (state.satoshiActive) { the notice } else {
     // Post-Satoshi (B32): region cards show adoption, type and any crackdown. No buy buttons.
     cards = state.regions.map(r => {
       const sel = state.selectedRegion === r.id;
@@ -1040,11 +1041,11 @@ function renderMap() {
         ${cdHtml}
       </button>`;
     }).join('');
-  }
+  }   // B50: the end of the block that was the else
   setHtmlKeepFocus(document.getElementById('regionCards'), 'cards', cards);
 
   const infoEl = document.getElementById('regionInfo');
-  if (state.selectedRegion && !state.satoshiActive) {
+  if (state.selectedRegion) {   // B50 (B48): was && !state.satoshiActive
     const r = state.regions.find(x => x.id === state.selectedRegion);
     const cd = regionCrackdown(r);
     const owned = ownedLevelsByTrack();
@@ -1073,10 +1074,11 @@ function renderMap() {
 // Delegated clicks for the map wall: a region card selects its region (display only).
 document.getElementById('regionCards').addEventListener('click', e => {
   const card = e.target.closest && e.target.closest('[data-region]');
-  if (!card || state.satoshiActive) return;
+  if (!card) return;   // B50 (B48): was if (!card || state.satoshiActive) return;
   const id = card.dataset.region;
   state.selectedRegion = state.selectedRegion === id ? null : id;
   sound.click();
+  if (phoneL() && state.selectedRegion) setPane('map');   // B50: from the Log panel's region list, the panel closes so the region card shows over the map
   render();
 });
 
@@ -2026,7 +2028,8 @@ document.getElementById('menuBody').addEventListener('click', e => {
     _menuSel[_menuTab] = tile.dataset.upg;
     sound.click();
     renderMenu();
-    if (phoneLayout() && window.innerHeight <= 500) { const md = document.querySelector('#menuBody .menu-detail'); if (md && md.scrollIntoView) md.scrollIntoView({ block: 'nearest' }); }   // B44: phones in landscape
+    if (phoneL()) b50ClearTile(tile.dataset.upg);   // B50: the chosen tile stays clear of the detail panel
+    else if (phoneLayout() && window.innerHeight <= 500) { const md = document.querySelector('#menuBody .menu-detail'); if (md && md.scrollIntoView) md.scrollIntoView({ block: 'nearest' }); }   // B44: phones in landscape (B50: was if)
     return;
   }
   const buyBtn = e.target.closest('[data-buy]');
@@ -2041,6 +2044,7 @@ document.getElementById('menuBody').addEventListener('click', e => {
       if (next) _menuSel[_menuTab] = next.id;
     } else sound.bad();
     render();
+    if (phoneL()) b50ClearTile(_menuSel[_menuTab]);   // B50: the next level's tile in view too
     return;
   }
   if (state.satoshiActive) return;
@@ -2312,6 +2316,7 @@ function render() {
   renderMenu();
   fitThreatBoard();   // B39D: after the menu, whose height it measures
   renderMap();
+  b50Sync();   // B50: the phone-landscape extras (the right column's buttons, the Threats count, the region card)
 }
 
 // ============================================================
@@ -2508,7 +2513,8 @@ function testPassStakesLine(t) {   // B40
 let _openDefencesAfterClose = false;   // B39: set by "Prepare"; closeDispatch() opens the Defences tab
 function openDefencesTab() {   // B39
   if (!HAS_REAL_DOM) return;   // B39
-  if (window.innerWidth < 900) { const sw = document.querySelector('.switch-btn[data-pane="menu"]'); if (sw) sw.click(); }   // B39: phones and tablets show the menu pane
+  if (phoneL()) setPane('menu');   // B50: phones in landscape open the menu panel
+  else if (window.innerWidth < 900) { const sw = document.querySelector('.switch-btn[data-pane="menu"]'); if (sw) sw.click(); }   // B39: phones and tablets show the menu pane   // B50: else
   setMenuTab('defences', true);   // B39
 }   // B39
 // B39: what a resolution changed, as the last paragraph of its result dispatch.
@@ -2665,6 +2671,7 @@ function fitThreatBoard() {   // B39D
   if (!panel || !body) return;   // B39D
   if (panel.style.maxHeight) panel.style.maxHeight = '';   // B39D: measure uncapped
   if (window.innerWidth < 900) return;   // B39D
+  if (phoneL()) return;   // B50: the threat panel scrolls on its own
   const first = panel.querySelector('.threat-item');   // B39D
   const over = body.scrollHeight - body.clientHeight;   // B39D
   if (!first || over <= 0) return;   // B39D
@@ -3436,6 +3443,7 @@ function syncSpeedButtons() {
 // Mobile: the three-way switch between the Menu, Threats and the Timeline (B32).
 document.querySelectorAll('.switch-btn').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (phoneL() && document.body.dataset.pane === btn.dataset.pane && btn.dataset.pane !== 'map') { setPane('map'); sound.click(); return; }   // B50: on phones in landscape the open panel's own button closes it
     document.body.dataset.pane = btn.dataset.pane;
     document.querySelectorAll('.switch-btn').forEach(b => {
       b.classList.toggle('active', b === btn);
@@ -4210,7 +4218,7 @@ function touchScroller(t) {   // B44: the card or sheet a touch is on, if any
 if (HAS_REAL_DOM) {   // B44
   document.addEventListener('touchstart', e => { if (e.touches.length) _touchY = e.touches[0].clientY; }, { passive: true });   // B44
   document.addEventListener('touchmove', e => {   // B44
-    if (window.innerWidth >= 900 || e.touches.length !== 1 || !e.cancelable) return;   // B44
+    if ((window.innerWidth >= 900 && !phoneL()) || e.touches.length !== 1 || !e.cancelable) return;   // B44   // B50: phones in landscape at any width
     const box = touchScroller(e.target);   // B44
     if (!box) return;   // B44
     const y = e.touches[0].clientY, dy = y - _touchY; _touchY = y;   // B44
@@ -4272,3 +4280,167 @@ if (HAS_REAL_DOM) {
   syncOverlays();
   startWire();
 }
+
+// ============================================================   // B50
+// B50: PHONES IN LANDSCAPE (display only; the simulator's DOM stub skips all of it)
+// ============================================================   // B50
+// B50: a touch screen 500 px tall or less (PHONE_L_MQ) gets a full-screen map with everything on one screen: a slim top bar,
+// B50: the gauges in a left column, the buttons the moment needs in a right column, the wire with Menu, Threats and Log along
+// B50: the foot, and panels that slide in over the right half. The existing elements are moved into those places (and put
+// B50: back when the layout is left), so every render function and handler keeps working on the same nodes.
+// B50: phones held upright see the rotate card instead (CSS); the game waits paused under it and resumes at its old speed.
+var _b50Ready = false, _b50On = false, _b50Moves = [], _b50Held = null;   // B50
+const PHONE_P_MQ = '(pointer: coarse) and (max-width: 599px) and (orientation: portrait)';   // B50: the same query shows the rotate card
+const B50_CLOSE_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';   // B50
+function b50Div(id, cls, html) { const e = document.createElement('div'); e.id = id; e.className = cls; if (html) e.innerHTML = html; return e; }   // B50
+// B50 (B48): each region's zone, an invisible polygon under the pins, opens the region (desktop and phones alike)
+function b50MapZones() {   // B50
+  if (!HAS_REAL_DOM || document.getElementById('zonesLayer')) return;   // B50: built once
+  const svg = document.getElementById('mapSvg'), labels = document.getElementById('labelsLayer');   // B50
+  if (!svg || !labels) return;   // B50
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');   // B50
+  g.id = 'zonesLayer';   // B50
+  g.innerHTML = baseRegions.map(r => `<polygon class="zone" data-region="${r.id}" points="${r.zone}"/>`).join('');   // B50
+  svg.insertBefore(g, labels);   // B50
+}   // B50
+function b50Build() {   // B50: the phone-landscape containers, made the first time the layout is needed
+  const lay = document.getElementById('layout');   // B50
+  lay.appendChild(b50Div('b50Left', 'b50-col b50-left'));   // B50: gauges
+  lay.appendChild(b50Div('b50Right', 'b50-col b50-right', '<div class="b50-acts" id="b50Acts"></div>'));   // B50: the buttons the moment needs
+  lay.appendChild(b50Div('b50Bottom', 'b50-bottom'));   // B50: the wire, then Menu, Threats and Log
+  lay.appendChild(b50Div('b50Sheet', 'b50-sheet', `<button class="b50-close" id="b50SheetClose" type="button" aria-label="Close the panel">${B50_CLOSE_SVG}</button>`));   // B50: the half-screen panel
+  lay.appendChild(b50Div('b50Region', 'b50-region', `<button class="b50-close" id="b50RegionClose" type="button" aria-label="Close the region card">${B50_CLOSE_SVG}</button>`));   // B50: the region card
+  lay.appendChild(b50Div('b50MorePop', 'b50-more-pop'));   // B50: More's popover
+  document.getElementById('b50Region').hidden = true;   // B50
+  document.getElementById('b50MorePop').hidden = true;   // B50
+  document.getElementById('b50MorePop').setAttribute('role', 'group');   // B50
+  document.getElementById('b50MorePop').setAttribute('aria-label', 'More');   // B50
+  document.getElementById('b50SheetClose').addEventListener('click', () => { setPane('map'); sound.click(); });   // B50
+  document.getElementById('b50RegionClose').addEventListener('click', () => { state.selectedRegion = null; sound.click(); render(); });   // B50
+  document.getElementById('b50Acts').addEventListener('click', e => {   // B50: Defend the protocol and Counter FUD, as the menu's own buttons do
+    const act = e.target.closest && e.target.closest('button[data-act="pleb"]');   // B50
+    if (!act || state.satoshiActive) return;   // B50
+    if (!useAction(act.dataset.id)) sound.bad();   // B50
+    render();   // B50
+  });   // B50
+  _b50Ready = true;   // B50
+}   // B50
+function b50Moves() {   // B50: [element, where it goes]; the order inside each container is the order here
+  const q = s => document.querySelector(s), L = q('#b50Left'), R = q('#b50Right'), B = q('#b50Bottom'), S = q('#b50Sheet'), P = q('#b50MorePop');   // B50
+  return [[q('.gauge-adoption'), L], [q('.gauge-focus'), L], [q('#captureBar'), L], [q('#satoshiRisks'), L], [q('#satoshiMsg'), L], [q('#exposureEta'), L], [q('.vital-row'), L],   // B50
+    [q('#satoshiActions'), R],   // B50: before the pleb buttons
+    [q('#wire'), B], [q('.mobile-switch'), B],   // B50
+    [q('#menuPanel'), S], [q('#threatPanel'), S], [q('#paneTimeline'), S],   // B50
+    [q('#regionInfo'), q('#b50Region')],   // B50
+    [q('#howBtn'), P], [q('#recordsBtn'), P], [q('#soundBtn'), P], [q('#musicBtn'), P], [q('#resetBtn'), P],   // B50
+    [q('#regionCards'), q('#eventLog'), 'before']];   // B50: the compact region list heads the Log panel
+}   // B50
+function b50Enter() {   // B50
+  if (!_b50Ready) b50Build();   // B50
+  _b50Moves = b50Moves().filter(m => m[0] && m[1]).map(([el, to, how]) => {   // B50
+    const ph = document.createComment('b50');   // B50: marks where the element goes back to
+    el.parentNode.insertBefore(ph, el);   // B50
+    if (how === 'before') to.parentNode.insertBefore(el, to); else if (to.id === 'b50Right') to.insertBefore(el, to.firstChild); else to.appendChild(el);   // B50
+    return { el, ph };   // B50
+  });   // B50
+  const log = document.querySelector('.switch-btn[data-pane="timeline"]');   // B50
+  if (log) log.firstChild.nodeValue = 'Log';   // B50: a short label in the bottom bar
+  const ctl = document.querySelector('.header-controls');   // B50
+  if (ctl) { ctl.classList.remove('more-open'); document.getElementById('moreBtn').setAttribute('aria-expanded', 'false'); }   // B50
+  setPane('map');   // B50: the panels start closed
+}   // B50
+function b50Exit() {   // B50
+  _b50Moves.slice().reverse().forEach(({ el, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(el, ph); ph.remove(); } });   // B50
+  _b50Moves = [];   // B50
+  const log = document.querySelector('.switch-btn[data-pane="timeline"]');   // B50
+  if (log) log.firstChild.nodeValue = 'Timeline';   // B50
+  b50ClosePop();   // B50
+  const tb = document.querySelector('.switch-btn[data-pane="threats"] .b50-count');   // B50
+  if (tb) tb.hidden = true;   // B50
+  if (!phoneLayout() && document.body.dataset.pane === 'map') setPane('menu');   // B50: never leave every pane hidden
+}   // B50
+function b50Layout() {   // B50: switch the layout on or off as the screen changes
+  if (!HAS_REAL_DOM) return;   // B50
+  const on = phoneL();   // B50
+  document.documentElement.classList.toggle('phone-l', on);   // B50
+  if (on === _b50On) return;   // B50
+  _b50On = on;   // B50
+  if (on) b50Enter(); else b50Exit();   // B50
+  if (modalOpenNow()) placeDispatchOverlay();   // B50
+  render();   // B50
+}   // B50
+// B50: the menu panel's tiles scroll under its sticky detail panel: scroll just enough that the chosen tile shows above it
+function b50ClearTile(id) {   // B50
+  const body = document.getElementById('menuBody'), md = body && body.querySelector('.menu-detail');   // B50
+  const t = id && body && body.querySelector('[data-upg="' + id + '"]');   // B50
+  if (!t || !md) return;   // B50
+  const tb = t.getBoundingClientRect(), mb = md.getBoundingClientRect(), bb = body.getBoundingClientRect();   // B50
+  if (tb.bottom > mb.top - 6) body.scrollTop += tb.bottom - mb.top + 6;   // B50
+  else if (tb.top < bb.top) body.scrollTop -= bb.top - tb.top + 6;   // B50
+}   // B50
+function b50ClosePop() {   // B50
+  const pop = document.getElementById('b50MorePop'), ctl = document.querySelector('.header-controls'), more = document.getElementById('moreBtn');   // B50
+  if (pop) pop.hidden = true;   // B50
+  if (ctl) ctl.classList.remove('more-open');   // B50
+  if (more) more.setAttribute('aria-expanded', 'false');   // B50
+}   // B50
+// B50: what render() refreshes in the phone-landscape layout: the pleb buttons in the right column, the Threats count, the region card
+function b50Sync() {   // B50
+  if (!_b50Ready || !_b50On) return;   // B50
+  const acts = document.getElementById('b50Acts');   // B50
+  setHtmlKeepFocus(acts, 'b50acts', state.satoshiActive ? '' : ACTIONS.map(a => {   // B50: the same buttons and rules as the menu's Instant row
+    const cd = state.cooldowns[a.id] || 0, canAfford = state.conviction >= a.cost;   // B50
+    return actionButton('pleb', a, cd, cd <= 0 && canAfford, canAfford);   // B50
+  }).join(''));   // B50
+  const sw = document.querySelector('.switch-btn[data-pane="threats"]');   // B50
+  if (sw) {   // B50: Threats shows how many Tests are announced
+    let b = sw.querySelector('.b50-count');   // B50
+    if (!b) { b = document.createElement('span'); b.className = 'tab-badge num b50-count'; sw.appendChild(b); }   // B50
+    const n = announcedTests().length;   // B50
+    if (b.textContent !== String(n)) b.textContent = String(n);   // B50
+    b.hidden = n === 0;   // B50
+    sw.setAttribute('aria-label', n ? `Threats, ${n} announced` : 'Threats');   // B50
+  }   // B50
+  document.getElementById('b50Region').hidden = !state.selectedRegion;   // B50
+  document.getElementById('b50Left').classList.toggle('sat-on', !!state.satoshiActive);   // B50: Exposure and its lines show only while Satoshi is active
+}   // B50
+function b50Rotate(upright) {   // B50: the rotate card pauses the game and gives back the speed it had
+  if (upright && !_b50Held) { _b50Held = { speed: state.speed, last: _lastSpeed }; if (state.speed > 0) setSpeed(0); }   // B50
+  else if (!upright && _b50Held) { const h = _b50Held; _b50Held = null; if (h.speed > 0) setSpeed(h.speed); _lastSpeed = h.last; }   // B50
+}   // B50
+if (HAS_REAL_DOM) {   // B50
+  b50MapZones();   // B50
+  // B50 (B48): a pin or a zone opens its region (on desktop the panel under the cards, on phones the region card); on phones in
+  // B50: landscape a tap on the map first closes an open panel, and a tap on open sea closes the region card
+  document.getElementById('mapWall').addEventListener('click', e => {   // B50
+    if (!e.target.closest) return;   // B50
+    if (phoneL() && document.body.dataset.pane !== 'map') { setPane('map'); sound.click(); return; }   // B50
+    const hit = e.target.closest('#mapSvg [data-region]');   // B50
+    if (!hit) { if (phoneL() && state.selectedRegion && e.target.closest('#mapFrame')) { state.selectedRegion = null; render(); } return; }   // B50
+    const id = hit.dataset.region;   // B50
+    state.selectedRegion = state.selectedRegion === id ? null : id;   // B50
+    sound.click();   // B50
+    render();   // B50
+    const info = document.getElementById('regionInfo');   // B50
+    if (state.selectedRegion && !phoneL() && info && info.scrollIntoView) info.scrollIntoView({ block: 'nearest' });   // B50 (B48): the panel scrolls into view when opened
+  });   // B50
+  // B50: More's popover on phones in landscape (B44's More still shows the row on the other phone layouts)
+  document.getElementById('moreBtn').addEventListener('click', () => {   // B50: runs after B44's handler, which has toggled more-open
+    if (!_b50On) return;   // B50
+    const open = document.querySelector('.header-controls').classList.contains('more-open');   // B50
+    document.getElementById('b50MorePop').hidden = !open;   // B50
+  });   // B50
+  document.addEventListener('click', e => {   // B50: a tap outside the popover closes it; so does choosing How to win, Records or Restart
+    if (!_b50On || !e.target.closest) return;   // B50
+    const pop = document.getElementById('b50MorePop');   // B50
+    if (!pop || pop.hidden) return;   // B50
+    if (e.target.closest('#moreBtn')) return;   // B50
+    if (!e.target.closest('#b50MorePop') || e.target.closest('#howBtn, #recordsBtn, #resetBtn')) b50ClosePop();   // B50
+  }, true);   // B50
+  const mqL = window.matchMedia(PHONE_L_MQ), mqP = window.matchMedia(PHONE_P_MQ);   // B50
+  const onL = () => b50Layout(), onP = () => b50Rotate(mqP.matches);   // B50
+  if (typeof mqL.addEventListener === 'function') { mqL.addEventListener('change', onL); mqP.addEventListener('change', onP); } else { mqL.addListener(onL); mqP.addListener(onP); }   // B50
+  window.addEventListener('resize', () => { b50Layout(); b50Rotate(mqP.matches); });   // B50: some browsers send only the resize
+  b50Layout();   // B50
+  b50Rotate(mqP.matches);   // B50
+}   // B50
